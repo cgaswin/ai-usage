@@ -33,7 +33,10 @@ export default class AiUsageExtension extends Extension {
         this._pending = new Map();
         this._providers = [
             new CodexProvider(this._settings, this.metadata['version-name']),
-            new ClaudeProvider(this._settings, provider => this._refresh(provider, Infinity)),
+            new ClaudeProvider(this._settings, provider => {
+                if (this._visibleProviders().includes(provider))
+                    this._refresh(provider, Infinity);
+            }),
             new AntigravityProvider(this._settings),
         ];
 
@@ -50,9 +53,11 @@ export default class AiUsageExtension extends Extension {
             'changed::codex-path', () => this._refreshById('codex'),
             'changed::agy-path', () => this._refreshById('antigravity'),
             'changed::claude-path', () => this._refreshById('claude'),
-            'changed', () => {
+            'changed', (_settings, key) => {
                 this._update();
-                this._refreshAll(Infinity, this._interval());
+                // A new path already refreshed its provider above.
+                if (!key.endsWith('-path'))
+                    this._refreshAll(Infinity, this._interval());
             },
             this);
         this._interfaceSettings.connectObject('changed::clock-format', () => this._update(), this);
