@@ -1,0 +1,63 @@
+# Pushing a v* tag builds the extension zip and publishes a GitHub release.
+# The release notes are the tag's message plus the install steps below.
+# Running it by hand (workflow_dispatch) only builds the zip, as a test.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install gnome-extensions
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-shell
+
+      - name: Check the tag matches metadata.json
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(jq -r '."version-name"' metadata.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version-name $version in metadata.json"
+            exit 1
+          fi
+
+      - name: Build the zip
+        run: make pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-zip
+          path: dist/*.shell-extension.zip
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # checkout can leave the tag without its message, so fetch it again.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          {
+            git tag -l --format='%(contents)' "$GITHUB_REF_NAME"
+            cat <<'EOF'
+
+          ## Install
+
+          ```sh
+          gnome-extensions install --force ai-usage@cgaswin.github.io.shell-extension.zip
+          ```
+
+          Log out and back in, then run `gnome-extensions enable ai-usage@cgaswin.github.io`.
+          EOF
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/*.shell-extension.zip \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

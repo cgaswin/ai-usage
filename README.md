@@ -119,6 +119,20 @@ make pack     # build the zip in dist/
 GNOME Shell loads extension code only at startup, so restart the nested shell
 after each change.
 
+### Releasing
+
+1. Bump `version-name` in `metadata.json` and commit.
+2. Write the release notes in a file, then tag and push:
+
+   ```sh
+   git tag -a v0.1.2 -F notes.md
+   git push origin v0.1.2
+   ```
+
+The Release workflow builds the zip and publishes the GitHub release, using the
+tag message as the notes. It fails if the tag does not match `version-name`.
+Upload the same zip from the release to extensions.gnome.org.
+
 ## License
 
 [GPL-2.0-or-later](LICENSE). Icon credits are in
