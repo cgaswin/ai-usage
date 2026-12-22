@@ -9,6 +9,8 @@ See how much of your AI coding limits is left, right in the GNOME top bar.
 ![GNOME Shell 49–51](https://img.shields.io/badge/GNOME_Shell-49_%E2%80%93_51-4a86cf?logo=gnome&logoColor=white)
 ![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 
+<a href="https://extensions.gnome.org/extension/11338/ai-usage/"><img src="https://raw.githubusercontent.com/andyholmes/gnome-shell-extensions-badge/master/get-it-on-ego.svg" height="80" alt="Get it on GNOME Extensions"></a>
+
 <img src="data/screenshot-claude.png" width="420" alt="Claude Code tab with 18% of the 5-hour limit left and a pace warning">
 <img src="data/screenshot-codex.png" width="420" alt="Codex tab with the 5-hour and weekly limits">
 
@@ -38,6 +40,13 @@ The CLIs are found in `PATH` and in the usual install locations (`~/.local/bin`,
 npm, nvm, Bun, Volta, pnpm, mise, asdf). Otherwise set the path in Settings.
 
 ## Installation
+
+### From GNOME Extensions (recommended)
+
+Install it from [extensions.gnome.org](https://extensions.gnome.org/extension/11338/ai-usage/),
+or with the Extension Manager app (search for "AI Usage").
+
+### From source
 
 ```sh
 git clone https://github.com/cgaswin/ai-usage.git
